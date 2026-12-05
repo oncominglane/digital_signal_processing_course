@@ -1,0 +1,233 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[russian]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\geometry{left=23mm,right=20mm,top=21mm,bottom=22mm}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0.3em}
+\newcommand{\jj}{\mathrm{j}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Решение задач по цифровой обработке сигналов}\\[5pt]
+{\large Преобразование Фурье, ДВПФ и аналоговый фильтр Чебышёва}
+\end{center}
+
+\section*{Задача № 1. Спектр симметричного окна Ханна}
+\textbf{Дано:}
+\[
+w_H(t)=\begin{cases}
+\dfrac12\left(1+\cos\dfrac{2\pi t}{\tau}\right),&-\tau/2\le t\le\tau/2,\\
+0,&\text{иначе}.
+\end{cases}
+\]
+Найти непрерывное преобразование Фурье $W_H(f)$, используя определение
+\[
+W_H(f)=\int_{-\infty}^{\infty}w_H(t)e^{-\jj2\pi ft}\,dt.
+\]
+Поскольку вне интервала $[-\tau/2,\tau/2]$ функция обращается в нуль,
+\begin{align*}
+W_H(f)&=\frac12\int_{-\tau/2}^{\tau/2}e^{-\jj2\pi ft}\,dt
++\frac12\int_{-\tau/2}^{\tau/2}\cos\left(\frac{2\pi t}{\tau}\right)e^{-\jj2\pi ft}\,dt\\
+&=I_1+I_2.
+\end{align*}
+\textbf{Первое слагаемое:}
+\begin{align*}
+I_1&=\frac12\left[\frac{e^{-\jj2\pi ft}}{-\jj2\pi f}\right]_{-\tau/2}^{\tau/2}
+=\frac12\frac{e^{-\jj\pi f\tau}-e^{\jj\pi f\tau}}{-\jj2\pi f}
+=\frac{\sin(\pi f\tau)}{2\pi f}.
+\end{align*}
+\textbf{Второе слагаемое.} По формуле Эйлера
+$\cos\alpha=(e^{\jj\alpha}+e^{-\jj\alpha})/2$:
+\begin{align*}
+I_2={}&\frac14\int_{-\tau/2}^{\tau/2}e^{-\jj2\pi(f-1/\tau)t}\,dt
++\frac14\int_{-\tau/2}^{\tau/2}e^{-\jj2\pi(f+1/\tau)t}\,dt\\
+={}&\frac14\frac{\sin\bigl(\pi(f\tau-1)\bigr)}{\pi(f-1/\tau)}
++\frac14\frac{\sin\bigl(\pi(f\tau+1)\bigr)}{\pi(f+1/\tau)}.
+\end{align*}
+Используя $\sin(\alpha\pm\pi)=-\sin\alpha$, находим
+\begin{align*}
+I_2&=-\frac{\sin(\pi f\tau)}{4\pi}
+\left(\frac1{f-1/\tau}+\frac1{f+1/\tau}\right)
+=-\frac{f\sin(\pi f\tau)}{2\pi(f^2-1/\tau^2)}.
+\end{align*}
+\textbf{Сумма:}
+\begin{align*}
+W_H(f)&=\frac{\sin(\pi f\tau)}{2\pi f}
+\left(1-\frac{f^2}{f^2-1/\tau^2}\right)
+=\boxed{\frac{\sin(\pi f\tau)}{2\pi f(1-\tau^2f^2)}}.
+\end{align*}
+Формула понимается по непрерывности в устранимых особых точках.
+Проверка при $f=0$:
+\[
+W_H(0)=\int_{-\tau/2}^{\tau/2}w_H(t)\,dt=\boxed{\frac\tau2}.
+\]
+При $f=\pm1/\tau$ предел равен $\boxed{\tau/4}$.
+Окно действительно и чётно, поэтому его спектр также вещественный и чётный.
+
+\newpage
+\section*{Задача № 2. ДВПФ восьмиточечных последовательностей}
+ДВПФ определяется как
+\[
+X(\nu)=\sum_{k=-\infty}^{\infty}x[k]e^{-\jj2\pi\nu k},
+\qquad X(\nu+1)=X(\nu).
+\]
+\subsection*{а) Прямоугольная последовательность}
+\textbf{Дано:}
+\[
+x[k]=\sum_{m=0}^{7}\delta[k-m]=
+\begin{cases}1,&k=0,1,\ldots,7,\\0,&\text{иначе}.\end{cases}
+\]
+По определению ДВПФ:
+\[
+X(\nu)=\sum_{k=0}^{7}e^{-\jj2\pi\nu k}
+=1+e^{-\jj2\pi\nu}+\cdots+e^{-\jj14\pi\nu}.
+\]
+Используем сумму геометрической прогрессии:
+\[
+X(\nu)=\frac{1-e^{-\jj16\pi\nu}}{1-e^{-\jj2\pi\nu}}.
+\]
+Для преобразования применим тождество
+$1-e^{-\jj2\alpha}=2\jj e^{-\jj\alpha}\sin\alpha$:
+\begin{align*}
+X(\nu)&=\frac{2\jj e^{-\jj8\pi\nu}\sin(8\pi\nu)}
+{2\jj e^{-\jj\pi\nu}\sin(\pi\nu)}
+=\boxed{e^{-\jj7\pi\nu}\frac{\sin(8\pi\nu)}{\sin(\pi\nu)}}.
+\end{align*}
+Так как $|e^{-\jj7\pi\nu}|=1$, модуль:
+\[
+\boxed{|X(\nu)|=\left|\frac{\sin(8\pi\nu)}{\sin(\pi\nu)}\right|}.
+\]
+В точках целых $\nu$ выражение продолжается по пределу; $|X(m)|=8$, $m\in\mathbb Z$.
+Нули одного периода: $\nu=m/8$, где $m\in\mathbb Z$ не кратно $8$.
+В частности, на $[-1/2,1/2]$ нули находятся при
+$\pm1/8$, $\pm2/8$, $\pm3/8$, $\pm4/8$.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+width=0.88\textwidth,height=6.3cm,
+xmin=-0.5,xmax=0.5,ymin=0,ymax=8.7,
+axis lines=left,grid=major,
+xlabel={$\nu$},ylabel={$|X(\nu)|$},
+samples=801,domain=-0.5:0.5,
+xtick={-0.5,-0.375,-0.25,-0.125,0,0.125,0.25,0.375,0.5},
+xticklabels={$-\frac12$,$-\frac38$,$-\frac14$,$-\frac18$,$0$,$\frac18$,$\frac14$,$\frac38$,$\frac12$},
+xticklabel style={font=\scriptsize},
+]
+\addplot[blue,thick,unbounded coords=jump] {abs(x)<0.0000001 ? 8 : abs(sin(deg(8*pi*x))/sin(deg(pi*x)))};
+\addplot[only marks,mark=*,mark size=1.3pt] coordinates {(0,8)};
+\end{axis}
+\end{tikzpicture}
+
+{\small Модуль ДВПФ прямоугольной последовательности из восьми единиц.}
+\end{center}
+
+\subsection*{б) Умножение на косинус}
+\textbf{Дано:}
+\[
+y[k]=x[k]\cos\left(2\pi\frac{k}{8}\right).
+\]
+Для $k=0,\ldots,7$ значения равны
+\[
+\left[1,\frac{\sqrt2}{2},0,-\frac{\sqrt2}{2},-1,
+-\frac{\sqrt2}{2},0,\frac{\sqrt2}{2}\right],
+\]
+а вне данного интервала $y[k]=0$.
+
+По формуле Эйлера
+\[
+\cos\left(2\pi\frac{k}{8}\right)
+=\frac12e^{\jj2\pi k/8}+\frac12e^{-\jj2\pi k/8}.
+\]
+Применим свойство частотного смещения ДВПФ:
+\[
+x[k]e^{\jj2\pi\nu_0k}\ \longleftrightarrow\ X(\nu-\nu_0).
+\]
+Отсюда непосредственно следует
+\[
+\boxed{Y(\nu)=\frac12X\left(\nu-\frac18\right)
++\frac12X\left(\nu+\frac18\right)}.
+\]
+Подставляя найденный спектр прямоугольной последовательности, получим полную формулу:
+\begin{align*}
+Y(\nu)={}&\frac12e^{-\jj7\pi(\nu-1/8)}
+\frac{\sin\bigl(8\pi(\nu-1/8)\bigr)}{\sin\bigl(\pi(\nu-1/8)\bigr)}\\
+&+\frac12e^{-\jj7\pi(\nu+1/8)}
+\frac{\sin\bigl(8\pi(\nu+1/8)\bigr)}{\sin\bigl(\pi(\nu+1/8)\bigr)}.
+\end{align*}
+Значения в устранимых особых точках берутся по пределу.
+Проверим характерные частоты:
+\[
+Y(0)=\sum_{k=0}^{7}\cos\left(\frac{\pi k}{4}\right)=0,
+\quad Y\left(\frac18\right)=Y\left(-\frac18\right)=4.
+\]
+Следовательно, две основные спектральные составляющие смещены к
+$\nu=\pm1/8$, что согласуется с теоремой смещения.
+
+\newpage
+\section*{Задача № 3. Затухание фильтра Чебышёва I рода}
+\textbf{Дано:} фильтр нижних частот Чебышёва I рода порядка $n=3$,
+частота среза $f_c=22$ кГц, величина пульсаций в полосе пропускания
+$R_p=0.6$ дБ. Найти положительное ослабление в децибелах при
+$f=3f_c=66$ кГц.
+
+\textbf{1. Частотная характеристика.} Для нормированной частоты
+$u=f/f_c$ коэффициент передачи мощности равен
+\[
+|H(u)|^2=\frac1{1+\varepsilon^2T_n^2(u)},
+\]
+где $\varepsilon$ задаёт пульсации, а $T_n$ есть полином Чебышёва.
+В данной задаче $u=3$ и $n=3$:
+\[
+|H(3)|^2=\frac1{1+\varepsilon^2T_3^2(3)}.
+\]
+
+\textbf{2. Параметр пульсаций.} На границе полосы $T_n(1)=1$.
+Поэтому
+\begin{align*}
+R_p&=-10\log_{10}|H(1)|^2
+=10\log_{10}(1+\varepsilon^2),\\
+\varepsilon^2&=10^{R_p/10}-1
+=10^{0.06}-1\approx\boxed{0.1481536215}.
+\end{align*}
+
+\textbf{3. Полином третьего порядка.} По рекуррентной формуле
+\[
+T_n(u)=2uT_{n-1}(u)-T_{n-2}(u),
+\quad T_0(u)=1,\quad T_1(u)=u,
+\]
+имеем
+\begin{align*}
+T_2(u)&=2u^2-1,\\
+T_3(u)&=2u(2u^2-1)-u=4u^3-3u.
+\end{align*}
+На заданной частоте
+\[
+\boxed{T_3(3)=4\cdot27-9=99}.
+\]
+
+\textbf{4. Коэффициент передачи мощности:}
+\begin{align*}
+|H(3)|^2&=\frac1{1+(10^{0.06}-1)\cdot99^2}\\
+&=\frac1{1453.0536443}\approx\boxed{0.0006882058}.
+\end{align*}
+Амплитудный коэффициент передачи $|H(3)|\approx0.026234$,
+то есть амплитуда уменьшается примерно в $38.1$ раза.
+
+\textbf{5. Ослабление в децибелах:}
+\begin{align*}
+A&=-10\log_{10}|H(3)|^2\\
+&=10\log_{10}\left[1+(10^{0.06}-1)\cdot99^2\right]\\
+&=10\log_{10}(1453.0536443)\\
+&\approx\boxed{31.6228\ \text{дБ}}.
+\end{align*}
+\textbf{Ответ:} ослабление на частоте $66$ кГц составляет
+$\boxed{31.62\ \text{дБ}}$, или $\boxed{32\ \text{дБ}}$ при округлении до целого.
+
+\end{document}
