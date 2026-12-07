@@ -1,0 +1,212 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[russian]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{microtype}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\geometry{left=23mm,right=20mm,top=21mm,bottom=22mm}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0.3em}
+\newcommand{\jj}{\mathrm{j}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Решение задач по цифровой обработке сигналов}\\[5pt]
+{\large Контрольная работа № 2. Основы цифровой фильтрации}
+\end{center}
+
+\section*{Задача № 1. Импульсная и переходная характеристики}
+\textbf{Дано:}
+\[
+H(z)=2(1+0.1z^{-1})(1-0.7z^{-1}).
+\]
+Найти импульсную характеристику $h[k]$, переходную характеристику $g[k]$
+и исследовать фильтр на устойчивость.
+
+\textbf{1. Импульсная характеристика.} Раскроем скобки:
+\begin{align*}
+H(z)&=2(1+0.1z^{-1}-0.7z^{-1}-0.07z^{-2})\\
+&=2-1.2z^{-1}-0.14z^{-2}.
+\end{align*}
+Используем соответствие $\mathcal Z^{-1}\{z^{-m}\}=\delta[k-m]$:
+\[
+\boxed{h[k]=2\delta[k]-1.2\delta[k-1]-0.14\delta[k-2]}.
+\]
+
+\textbf{2. Переходная характеристика.} Реакция на единичную ступеньку $u[k]$ равна
+\[
+g[k]=\sum_{m=-\infty}^{k}h[m]
+=2u[k]-1.2u[k-1]-0.14u[k-2].
+\]
+Отсюда $g[0]=2$, $g[1]=2-1.2=0.8$, $g[2]=0.8-0.14=0.66$.
+\[
+\boxed{h[k]=\begin{cases}
+0,&k<0,\\2,&k=0,\\-1.2,&k=1,\\-0.14,&k=2,\\0,&k>2,
+\end{cases}}
+\qquad
+\boxed{g[k]=\begin{cases}
+0,&k<0,\\2,&k=0,\\0.8,&k=1,\\0.66,&k\geq2.
+\end{cases}}
+\]
+Проверка: $g[\infty]=H(1)=2\cdot1.1\cdot0.3=0.66$.
+Время установления равно двум периодам дискретизации: $t_{\text{уст}}=2\Delta t$.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.47\textwidth,height=4.3cm,xmin=-1.5,xmax=4.5,ymin=-1.55,ymax=2.35,
+axis lines=middle,grid=major,xlabel={$k$},ylabel={$h[k]$},xtick={-1,0,1,2,3,4},ytick={-1,0,1,2},tick label style={font=\small}]
+\addplot[ycomb,blue,thick,mark=*,mark size=1.8pt] coordinates {(-1,0)(0,2)(1,-1.2)(2,-0.14)(3,0)(4,0)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.47\textwidth,height=4.3cm,xmin=-1.5,xmax=4.5,ymin=-0.2,ymax=2.35,
+axis lines=middle,grid=major,xlabel={$k$},ylabel={$g[k]$},xtick={-1,0,1,2,3,4},ytick={0,0.66,2},tick label style={font=\small}]
+\addplot[ycomb,blue,thick,mark=*,mark size=1.8pt] coordinates {(-1,0)(0,2)(1,0.8)(2,0.66)(3,0.66)(4,0.66)};
+\end{axis}
+\end{tikzpicture}
+
+{\small Импульсная и переходная характеристики фильтра.}
+\end{center}
+
+\textbf{3. Устойчивость.} Импульсная характеристика абсолютно суммируема:
+\[
+\sum_{k=-\infty}^{\infty}|h[k]|=2+1.2+0.14=3.34<\infty.
+\]
+Кроме того, $H(z)=2(z+0.1)(z-0.7)/z^2$: оба полюса находятся в начале координат.
+\textbf{Ответ:} фильтр является КИХ-фильтром второго порядка и \textbf{BIBO-устойчив}.
+
+\newpage
+\section*{Задача № 2. Рекурсивный фильтр первого порядка}
+\textbf{Дано:} рекурсивный фильтр с начальным условием $y[-1]=0$.
+Согласно исходной блок-схеме, коэффициент входного канала равен $0.7$,
+а коэффициент обратной связи с задержкой на один отсчёт --- $0.3$.
+Требуется записать разностное уравнение, построить нуль-полюсную диаграмму
+и исследовать устойчивость.
+
+\textbf{1. Разностное уравнение.} На сумматор поступают текущий входной
+отсчёт $0.7x[k]$ и задержанный выходной отсчёт $0.3y[k-1]$. Поэтому
+\[
+\boxed{y[k]=0.7x[k]+0.3y[k-1]},\qquad y[-1]=0.
+\]
+
+\textbf{2. Передаточная функция.} При нулевых начальных условиях получаем:
+\begin{align*}
+Y(z)&=0.7X(z)+0.3z^{-1}Y(z),\\
+Y(z)(1-0.3z^{-1})&=0.7X(z).
+\end{align*}
+Следовательно,
+\[
+\boxed{H(z)=\frac{Y(z)}{X(z)}=\frac{0.7}{1-0.3z^{-1}}=\frac{0.7z}{z-0.3}}.
+\]
+
+\textbf{3. Нули и полюса.} Из числителя получаем нуль $z_n=0$,
+из знаменателя --- полюс $z_p=0.3$. Кратность обоих равна единице.
+Для каузальной системы область сходимости: $|z|>0.3$.
+
+\begin{center}
+\begin{tikzpicture}[scale=2.15,>=stealth]
+\draw[dashed,gray] (0,0) circle (1);
+\draw[->] (-1.35,0)--(1.48,0) node[right] {$\operatorname{Re}z$};
+\draw[->] (0,-1.2)--(0,1.3) node[above] {$\operatorname{Im}z$};
+\foreach \x in {-1,1}{\draw (\x,-0.035)--(\x,0.035) node[below=4pt] {$\x$};}
+\foreach \y in {-1,1}{\draw (-0.035,\y)--(0.035,\y) node[left=4pt] {$\y$};}
+\draw[blue,very thick] (0,0) circle (0.055);
+\draw[red,very thick] (0.245,-0.055)--(0.355,0.055) (0.245,0.055)--(0.355,-0.055);
+\node[below left=2pt] at (0,0) {$0$};
+\node[below=4pt] at (0.3,0) {$0.3$};
+\node[gray,anchor=west] at (0.74,0.79) {$|z|=1$};
+\draw[blue,very thick] (-0.85,-1.43) circle (0.045);
+\node[anchor=west] at (-0.76,-1.43) {нуль};
+\draw[red,very thick] (0.19,-1.48)--(0.29,-1.38) (0.19,-1.38)--(0.29,-1.48);
+\node[anchor=west] at (0.34,-1.43) {полюс};
+\end{tikzpicture}
+
+{\small Нуль-полюсная диаграмма рекурсивного фильтра.}
+\end{center}
+
+\textbf{4. Устойчивость.} Единственный полюс лежит строго внутри единичной окружности:
+$|z_p|=0.3<1$. Проверим также по импульсной характеристике:
+\[
+h[k]=0.7(0.3)^ku[k],\qquad
+\sum_{k=0}^{\infty}|h[k]|=\frac{0.7}{1-0.3}=1<\infty.
+\]
+\textbf{Ответ:} $y[k]=0.7x[k]+0.3y[k-1]$, $z_n=0$, $z_p=0.3$;
+фильтр \textbf{BIBO-устойчив}.
+
+\newpage
+\section*{Задача № 3. Синтез фильтра по нулям и полюсам}
+\textbf{Дано:} два комплексно-сопряжённых нуля $z_{1,2}=\pm0.5\jj$,
+два комплексно-сопряжённых полюса $z_{3,4}=\pm0.2\jj$ и значение
+частотной характеристики при $\nu=0$, равное $250/104$.
+Изобразить блок-схему реализации цифрового фильтра второго порядка в прямой форме.
+
+\textbf{1. Восстановление передаточной функции.}
+\begin{align*}
+H(z)&=K\frac{(z-0.5\jj)(z+0.5\jj)}{(z-0.2\jj)(z+0.2\jj)}\\
+&=K\frac{z^2+0.25}{z^2+0.04}
+=K\frac{1+0.25z^{-2}}{1+0.04z^{-2}}.
+\end{align*}
+
+\textbf{2. Нормировка.} При $\nu=0$ имеем $z=e^{\jj2\pi\nu}=1$.
+По условию
+\[
+H(1)=K\frac{1.25}{1.04}=\frac{250}{104},
+\qquad K=\frac{250}{104}\frac{104}{125}=\boxed{2}.
+\]
+Отсюда передаточная функция:
+\[
+\boxed{H(z)=\frac{2+0.5z^{-2}}{1+0.04z^{-2}}}.
+\]
+
+\textbf{3. Разностное уравнение.} Используем $H(z)=Y(z)/X(z)$:
+\begin{align*}
+Y(z)(1+0.04z^{-2})&=X(z)(2+0.5z^{-2}),\\
+Y(z)&=2X(z)+0.5z^{-2}X(z)-0.04z^{-2}Y(z).
+\end{align*}
+Выполняя обратное z-преобразование, получаем
+\[
+\boxed{y[k]=2x[k]+0.5x[k-2]-0.04y[k-2]}.
+\]
+В обозначениях прямой формы $a_0=2$, $a_1=0$, $a_2=0.5$,
+$b_1=0$, $b_2=-0.04$. Коэффициенты обратной связи записаны со знаками,
+с которыми соответствующие слагаемые поступают на сумматор.
+
+\textbf{4. Блок-схема прямой формы.}
+\begin{center}
+\begin{tikzpicture}[>=stealth,thick,scale=0.93,
+ delay/.style={draw,rectangle,minimum width=1.05cm,minimum height=0.65cm},
+ sum/.style={draw,circle,minimum size=0.85cm,inner sep=0pt}]
+\node[sum] (s) at (6,0) {$\Sigma$};
+\coordinate (i) at (1.3,0); \coordinate (o) at (10.7,0);
+\node[delay] (x1) at (1.3,-1.35) {$z^{-1}$};
+\node[delay] (x2) at (1.3,-2.65) {$z^{-1}$};
+\node[delay] (y1) at (10.7,-1.35) {$z^{-1}$};
+\node[delay] (y2) at (10.7,-2.65) {$z^{-1}$};
+\draw[->] (0,0) node[above right] {$x[k]$} -- (2.65,0);
+\draw (2.65,-0.28)--(2.65,0.28)--(3.35,0)--cycle;
+\node[above] at (3,0.35) {$2$};
+\draw[->] (3.35,0)--(s.west);
+\draw[->] (s.east)--(12,0) node[above left] {$y[k]$};
+\draw[->] (i)--(x1.north); \draw[->] (x1.south)--(x2.north);
+\draw[->] (x2.south)--(1.3,-3.65)--(2.65,-3.65);
+\draw (2.65,-3.93)--(2.65,-3.37)--(3.35,-3.65)--cycle;
+\node[above] at (3,-3.3) {$0.5$};
+\draw[->] (3.35,-3.65)--(4.5,-3.65)--(s.240);
+\draw[->] (o)--(y1.north); \draw[->] (y1.south)--(y2.north);
+\draw[->] (y2.south)--(10.7,-3.65)--(9.35,-3.65);
+\draw (9.35,-3.93)--(9.35,-3.37)--(8.65,-3.65)--cycle;
+\node[above] at (9,-3.3) {$-0.04$};
+\draw[->] (8.65,-3.65)--(7.5,-3.65)--(s.300);
+\fill (i) circle (1.6pt); \fill (o) circle (1.6pt);
+\end{tikzpicture}
+
+{\small Прямая форма: отдельные линии задержки входа и выхода.}
+\end{center}
+
+\textbf{Проверка:} $H(1)=2.5/1.04=250/104$. Нули и полюса совпадают с заданными,
+а $|z_{3,4}|=0.2<1$, поэтому каузальный фильтр устойчив.
+
+\end{document}
